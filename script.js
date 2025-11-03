@@ -1,164 +1,4 @@
-const API_KEY = "e+n+7RNKfJfrR5EF7RfdKQ==S9YxG7C6i5oOuo6D"; // Replace with your actual API key
-let currentRiddle = null;
-let wrongAttempts = 0;
-
-// ✅ Curated riddle bank
-const curatedRiddles = [
-  {
-    question: "The more you take, the more you leave behind. What am I?",
-    answer: "Footsteps"
-  },
-  {
-    question: "What has a head, a tail, is brown, and has no legs?",
-    answer: "A penny"
-  },
-  {
-    question: "Can you name three consecutive days without using the words Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, or Sunday?",
-    answer: "Yesterday, today, and tomorrow"
-  },
-  {
-    question: "What has hands but no arms and a face but no eyes?",
-    answer: "A clock"
-  },
-  {
-    question: "What comes once in a minute, twice in a moment, but never in a thousand years?",
-    answer: "The letter M"
-  },
-  {
-    question: "What begins with T, ends with T, and has T in it?",
-    answer: "A teapot"
-  },
-  {
-    question: "You live in a one-story house made entirely of redwood. What color would the stairs be?",
-    answer: "There are no stairs"
-  },
-  {
-    question: "What 8-letter word can have a letter taken away and still make a word, until only one letter is left?",
-    answer: "Starting"
-  },
-  {
-    question: "What has keys but can't open locks?",
-    answer: "A piano"
-  },
-  {
-    question: "What can travel around the world while staying in the same corner?",
-    answer: "A stamp"
-  }
-];
-
-// ✅ Format riddle text
-function formatRiddle(text) {
-  if (!text || typeof text !== "string") return "";
-
-  let trimmed = text.trim();
-
-  if (trimmed === trimmed.toUpperCase()) {
-    trimmed = trimmed.toLowerCase();
-  }
-
-  let capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-
-  if (!/[.?!]$/.test(capitalized)) {
-    capitalized += ".";
-  }
-
-  return capitalized;
-}
-
-// ✅ Normalize answers for comparison
-function normalizeAnswer(text) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/^(a|an|the)\s+/i, "") // Remove leading determiners
-    .replace(/[^\w\s]/g, "");       // Remove punctuation
-}
-
-// ✅ Load daily riddle from local or API
-async function fetchDailyRiddle() {
-  const today = new Date().toLocaleDateString();
-  let archive = JSON.parse(localStorage.getItem("riddleArchive")) || [];
-
-  const alreadySaved = archive.find(r => r.date === today);
-
-  if (alreadySaved) {
-    currentRiddle = alreadySaved;
-    document.getElementById("riddle-text").textContent = currentRiddle.question;
-    return;
-  }
-
-  const useAPI = Math.random() < 0.3;
-
-  if (useAPI) {
-    try {
-      const response = await fetch("https://api.api-ninjas.com/v1/riddles", {
-        headers: { "X-Api-Key": API_KEY }
-      });
-      const data = await response.json();
-
-      if (data && data[0]) {
-        currentRiddle = {
-          question: formatRiddle(data[0].question),
-          answer: data[0].answer.toLowerCase().trim(),
-          date: today
-        };
-      }
-    } catch (error) {
-      console.warn("API fetch failed, falling back to local.");
-    }
-  }
-
-  if (!currentRiddle) {
-    const random = curatedRiddles[Math.floor(Math.random() * curatedRiddles.length)];
-    currentRiddle = {
-      question: formatRiddle(random.question),
-      answer: random.answer.toLowerCase().trim(),
-      date: today
-    };
-  }
-
-  document.getElementById("riddle-text").textContent = currentRiddle.question;
-  archive.push(currentRiddle);
-  localStorage.setItem("riddleArchive", JSON.stringify(archive));
-}
-
-// ✅ Answer checking logic
-function checkAnswer() {
-  const userAnswer = document.getElementById("answer").value;
-  const feedback = document.getElementById("feedback");
-  const showBtn = document.getElementById("show-answer-btn");
-
-  if (normalizeAnswer(userAnswer) === normalizeAnswer(currentRiddle.answer)) {
-    feedback.textContent = "✅ Correct! You're a riddle master.";
-    feedback.style.color = "green";
-    showBtn.style.display = "none";
-    wrongAttempts = 0;
-  } else {
-    wrongAttempts++;
-    feedback.textContent = "❌ Try again!";
-    feedback.style.color = "red";
-    document.getElementById("answer").classList.add("shake");
-    setTimeout(() => {
-      document.getElementById("answer").classList.remove("shake");
-    }, 300);
-    if (wrongAttempts >= 3) {
-      showBtn.style.display = "inline-block";
-    }
-  }
-}
-
-// ✅ Reveal answer
-function showAnswer() {
-  const feedback = document.getElementById("feedback");
-  feedback.textContent = `💡 The answer is: ${currentRiddle.answer}`;
-  feedback.style.color = "#333";
-}
-
-// ✅ Initialize on page load
-window.addEventListener("load", () => {
-  fetchDailyRiddle();
-  document.getElementById("answer").focus();
-});// 🌗 Theme toggle logic
+// 🌗 Theme toggle logic
 const toggleBtn = document.getElementById("theme-toggle");
 const body = document.body;
 
@@ -173,13 +13,123 @@ toggleBtn.addEventListener("click", () => {
   applyTheme(newTheme);
 });
 
-window.addEventListener("load", () => {
+let allRiddles = [];
+
+window.addEventListener("load", async () => {
   const savedTheme = localStorage.getItem("theme");
-  if (savedTheme) {
-    applyTheme(savedTheme);
-  } else {
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(prefersDark ? "dark" : "light");
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+  try {
+    const res = await fetch("riddles.json");
+    allRiddles = await res.json();
+  } catch (err) {
+    console.error("Failed to load local riddles:", err);
   }
+
+  updateStreakDisplay();
+  loadRiddle();
 });
 
+// 🧩 Load riddle from local JSON
+function loadRiddle() {
+  const selectedDifficulty = document.getElementById("difficulty-filter")?.value;
+  const filtered = selectedDifficulty
+    ? allRiddles.filter(r => r.difficulty === selectedDifficulty)
+    : allRiddles;
+
+  if (filtered.length === 0) {
+    document.getElementById("riddle-text").textContent = "⚠️ No riddles found for this difficulty.";
+    return;
+  }
+
+  const riddle = filtered[Math.floor(Math.random() * filtered.length)];
+  displayRiddle(riddle.question, riddle.answer, riddle.difficulty, riddle.category, "Local");
+}
+
+// 🌐 Load riddle from API Ninjas
+async function fetchRiddleFromAPI() {
+  try {
+    const response = await fetch("https://api.api-ninjas.com/v1/riddles", {
+      headers: { "X-Api-Key": "e+n+7RNKfJfrR5EF7RfdKQ==S9YxG7C6i5oOuo6D" }
+    });
+    const data = await response.json();
+    const riddle = data[0];
+    displayRiddle(riddle.question, riddle.answer, "unknown", "api", "API Ninjas");
+  } catch (error) {
+    console.error("API error:", error);
+    document.getElementById("riddle-text").textContent = "⚠️ Failed to load riddle from API.";
+  }
+}
+
+// 🧩 Display riddle
+function displayRiddle(question, answer, difficulty, category, source) {
+  const riddleText = document.getElementById("riddle-text");
+  riddleText.textContent = question;
+  riddleText.dataset.answer = answer.toLowerCase();
+  riddleText.dataset.difficulty = difficulty;
+  riddleText.dataset.category = category;
+
+  const meta = document.getElementById("riddle-meta");
+  meta.textContent = `🧩 Difficulty: ${difficulty} • Category: ${category} • Source: ${source}`;
+
+  document.getElementById("answer").value = "";
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("show-answer-btn").style.display = "none";
+}
+
+// ✅ Answer checking
+function checkAnswer() {
+  const input = document.getElementById("answer");
+  const feedback = document.getElementById("feedback");
+  const correct = document.getElementById("riddle-text").dataset.answer;
+  const userAnswer = input.value.trim().toLowerCase();
+
+  if (!userAnswer) {
+    feedback.textContent = "❌ Please enter an answer.";
+    feedback.style.color = "red";
+    return;
+  }
+
+  if (userAnswer === correct || correct.includes(userAnswer)) {
+    feedback.textContent = "✅ Correct!";
+    feedback.style.color = "green";
+    document.getElementById("show-answer-btn").style.display = "none";
+    updateStreak(true);
+  } else {
+    feedback.textContent = "❌ Try again!";
+    feedback.style.color = "red";
+    input.classList.add("shake");
+    document.getElementById("show-answer-btn").style.display = "inline-block";
+    setTimeout(() => input.classList.remove("shake"), 300);
+    updateStreak(false);
+  }
+}
+
+// 👀 Reveal answer
+function showAnswer() {
+  const correct = document.getElementById("riddle-text").dataset.answer;
+  const feedback = document.getElementById("feedback");
+  feedback.textContent = `💡 The answer is: ${correct}`;
+  feedback.style.color = "goldenrod";
+  document.getElementById("show-answer-btn").style.display = "none";
+}
+
+// 🔥 Streak tracking
+function updateStreak(correct) {
+  let streak = parseInt(localStorage.getItem("streak") || "0");
+  streak = correct ? streak + 1 : 0;
+  localStorage.setItem("streak", streak);
+  updateStreakDisplay();
+}
+
+function updateStreakDisplay() {
+  const streak = parseInt(localStorage.getItem("streak") || "0");
+  const badgeShelf = document.getElementById("badge-shelf");
+  let badges = [];
+
+  if (streak >= 3) badges.push("🧠");
+  if (streak >= 5) badges.push("🪄");
+  if (streak >= 10) badges.push("👑");
+
+  badgeShelf.innerHTML = `🔥 Streak: ${streak} ${badges.join(" ")}`;
+}

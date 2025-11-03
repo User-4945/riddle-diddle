@@ -8,92 +8,108 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <button id="theme-toggle">🌙</button>
+
   <header>
-    <h1>📚 Riddle Archive</h1>
+    <h1>📁 Riddle Archive</h1>
     <div class="nav-buttons">
       <a href="index.html">🏠 Home</a>
-      <a href="create.html" target="_blank">✏️ Create</a>
-    </div>
-    <button id="theme-toggle">🌙</button>
-    <div class="archive-controls">
-      <input type="text" id="search" placeholder="Search riddles..." />
-      <select id="sort">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
-      </select>
+      <a href="create.html" target="_blank">✏️ Submit</a>
     </div>
   </header>
 
   <main>
-    <ul id="archive-list"></ul>
+    <section class="archive-controls">
+      <input type="text" id="search" placeholder="Search riddles..." oninput="filterRiddles()" />
+      <select id="difficulty-filter" onchange="filterRiddles()">
+        <option value="">All Difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <select id="category-filter" onchange="filterRiddles()">
+        <option value="">All Categories</option>
+        <option value="logic">Logic</option>
+        <option value="abstract">Abstract</option>
+        <option value="wordplay">Wordplay</option>
+        <option value="api">API</option>
+      </select>
+    </section>
+
+    <section id="riddle-list">
+      <p>Loading riddles...</p>
+    </section>
   </main>
 
   <footer>
-    <p>FUN Studios • Archive of Curiosity</p>
+    <p>FUN Studios • Clever minds unite</p>
   </footer>
 
   <script>
-    const archive = JSON.parse(localStorage.getItem("riddleArchive")) || [];
-    const list = document.getElementById("archive-list");
-    const searchInput = document.getElementById("search");
-    const sortSelect = document.getElementById("sort");
+    const riddleList = document.getElementById("riddle-list");
+    let allRiddles = [];
 
-    function renderArchive() {
-      list.innerHTML = "";
+    async function loadArchive() {
+      try {
+        const res = await fetch("riddles.json");
+        allRiddles = await res.json();
+        renderRiddles(allRiddles);
+      } catch (err) {
+        riddleList.innerHTML = "<p>⚠️ Failed to load riddles.</p>";
+      }
+    }
 
-      let filtered = archive.filter(r =>
-        r.question.toLowerCase().includes(searchInput.value.toLowerCase())
-      );
-
-      if (sortSelect.value === "newest") {
-        filtered = filtered.slice().reverse();
+    function renderRiddles(riddles) {
+      if (riddles.length === 0) {
+        riddleList.innerHTML = "<p>No riddles match your filters.</p>";
+        return;
       }
 
-      filtered.forEach((r, i) => {
-        const li = document.createElement("li");
-        li.className = "riddle-card";
-        li.innerHTML = `
-          <strong>${r.date}</strong><br>
-          <p>${r.question}</p>
-          <button onclick="toggleAnswer('a${i}')">Show Answer</button>
-          <span id="a${i}" style="display:none;">${r.answer}</span>
+      riddleList.innerHTML = "";
+      riddles.forEach((r, i) => {
+        const card = document.createElement("div");
+        card.className = "riddle-card";
+        card.innerHTML = `
+          <h3>🧩 Riddle ${i + 1}</h3>
+          <p><strong>Q:</strong> ${r.question}</p>
+          <p><strong>A:</strong> ${r.answer}</p>
+          <p>Difficulty: ${r.difficulty} • Category: ${r.category} • Source: ${r.source || "Local"}</p>
         `;
-        list.appendChild(li);
+        riddleList.appendChild(card);
       });
     }
 
-    function toggleAnswer(id) {
-      const el = document.getElementById(id);
-      el.style.display = el.style.display === "none" ? "inline" : "none";
-    }
+    function filterRiddles() {
+      const search = document.getElementById("search").value.toLowerCase();
+      const difficulty = document.getElementById("difficulty-filter").value;
+      const category = document.getElementById("category-filter").value;
 
-    searchInput.addEventListener("input", renderArchive);
-    sortSelect.addEventListener("change", renderArchive);
-    renderArchive();
+      const filtered = allRiddles.filter(r => {
+        const matchSearch = r.question.toLowerCase().includes(search) || r.answer.toLowerCase().includes(search);
+        const matchDifficulty = difficulty ? r.difficulty === difficulty : true;
+        const matchCategory = category ? r.category === category : true;
+        return matchSearch && matchDifficulty && matchCategory;
+      });
+
+      renderRiddles(filtered);
+    }
 
     // Theme toggle
     const toggleBtn = document.getElementById("theme-toggle");
     const body = document.body;
-
     function applyTheme(theme) {
       body.classList.toggle("dark", theme === "dark");
       toggleBtn.textContent = theme === "dark" ? "🌞" : "🌙";
       localStorage.setItem("theme", theme);
     }
-
     toggleBtn.addEventListener("click", () => {
       const newTheme = body.classList.contains("dark") ? "light" : "dark";
       applyTheme(newTheme);
     });
-
     window.addEventListener("load", () => {
       const savedTheme = localStorage.getItem("theme");
-      if (savedTheme) {
-        applyTheme(savedTheme);
-      } else {
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        applyTheme(prefersDark ? "dark" : "light");
-      }
+      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+      loadArchive();
     });
   </script>
 </body>

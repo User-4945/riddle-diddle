@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Moderate Riddles</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <button id="theme-toggle">🌙</button>
+
+  <header>
+    <h1>🛡️ Riddle Moderation</h1>
+    <div class="nav-buttons">
+      <a href="index.html">🏠 Home</a>
+      <a href="archive.html" target="_blank">📚 Archive</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="riddle-card">
+      <h2>Paste Submitted Riddles</h2>
+      <textarea id="raw-input" placeholder='Paste JSON array of riddles here...' rows="10"></textarea>
+      <button onclick="parseSubmissions()">Load Submissions</button>
+    </section>
+
+    <section id="moderation-queue">
+      <h2>Review Queue</h2>
+      <p>No submissions loaded yet.</p>
+    </section>
+
+    <section id="approved-output">
+      <h2>Approved Riddles JSON</h2>
+      <textarea id="approved-json" readonly rows="10"></textarea>
+      <button onclick="copyApproved()">📋 Copy to Clipboard</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>FUN Studios • Manual moderation made easy</p>
+  </footer>
+
+  <script>
+    const toggleBtn = document.getElementById("theme-toggle");
+    const body = document.body;
+    function applyTheme(theme) {
+      body.classList.toggle("dark", theme === "dark");
+      toggleBtn.textContent = theme === "dark" ? "🌞" : "🌙";
+      localStorage.setItem("theme", theme);
+    }
+    toggleBtn.addEventListener("click", () => {
+      const newTheme = body.classList.contains("dark") ? "light" : "dark";
+      applyTheme(newTheme);
+    });
+    window.addEventListener("load", () => {
+      const savedTheme = localStorage.getItem("theme");
+      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    });
+
+    let approved = [];
+
+    function parseSubmissions() {
+      const raw = document.getElementById("raw-input").value;
+      let submissions;
+      try {
+        submissions = JSON.parse(raw);
+      } catch (err) {
+        alert("Invalid JSON format.");
+        return;
+      }
+
+      const queue = document.getElementById("moderation-queue");
+      queue.innerHTML = "";
+
+      submissions.forEach((riddle, index) => {
+        const card = document.createElement("div");
+        card.className = "riddle-card";
+        card.innerHTML = `
+          <h3>Riddle ${index + 1}</h3>
+          <p><strong>Q:</strong> ${riddle.question}</p>
+          <p><strong>A:</strong> ${riddle.answer}</p>
+          <p>Difficulty: ${riddle.difficulty} • Category: ${riddle.category}</p>
+          <button onclick="approveRiddle(${index})">✅ Approve</button>
+          <button onclick="rejectRiddle(${index})">❌ Reject</button>
+        `;
+        queue.appendChild(card);
+      });
+    }
+
+    function approveRiddle(index) {
+      const raw = JSON.parse(document.getElementById("raw-input").value);
+      const riddle = raw[index];
+      riddle.source = "Community";
+      approved.push(riddle);
+      updateApprovedJSON();
+      document.querySelectorAll(".riddle-card")[index].style.opacity = "0.5";
+    }
+
+    function rejectRiddle(index) {
+      document.querySelectorAll(".riddle-card")[index].remove();
+    }
+
+    function updateApprovedJSON() {
+      document.getElementById("approved-json").value = JSON.stringify(approved, null, 2);
+    }
+
+    function copyApproved() {
+      const output = document.getElementById("approved-json");
+      output.select();
+      document.execCommand("copy");
+      alert("✅ Approved riddles copied to clipboard!");
+    }
+  </script>
+</body>
+</html>

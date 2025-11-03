@@ -8,28 +8,45 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <!-- 🌗 Theme toggle button -->
+  <button id="theme-toggle">🌙</button>
+
   <header>
     <h1>🧠 Riddle Diddle</h1>
     <div class="nav-buttons">
       <a href="archive.html" target="_blank">📚 Archive</a>
       <a href="create.html" target="_blank">✏️ Create</a>
     </div>
-    <button id="theme-toggle">🌙</button>
   </header>
 
   <main>
+    <!-- 🔍 Difficulty filter -->
+    <div class="archive-controls">
+      <label for="difficulty-filter">Filter by difficulty:</label>
+      <select id="difficulty-filter" onchange="loadRiddle()">
+        <option value="">All</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button onclick="fetchRiddleFromAPI()">🔄 Load API Riddle</button>
+    </div>
+
+    <!-- 🧩 Riddle card -->
     <section class="riddle-card">
       <h2>Daily Riddle</h2>
       <p id="riddle-text">Loading riddle...</p>
+      <p id="riddle-meta"></p>
       <input type="text" id="answer" placeholder="Type your answer..." />
       <button onclick="checkAnswer()">Submit</button>
       <button id="show-answer-btn" onclick="showAnswer()" style="display:none;">Show Answer</button>
       <p id="feedback"></p>
     </section>
 
+    <!-- 🔥 Badge shelf -->
     <section id="badge-shelf">
       <h3>Your Badges</h3>
-      <span>🧠</span> <span>🪄</span> <span>🔍</span>
+      <span>Loading streak...</span>
     </section>
   </main>
 
