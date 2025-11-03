@@ -2,70 +2,77 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Create a Riddle</title>
+  <title>Create a Riddle ✏️</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
-  <!-- 🌗 Theme toggle button -->
   <button id="theme-toggle">🌙</button>
 
   <header>
     <h1>✏️ Create a Riddle</h1>
     <div class="nav-buttons">
       <a href="index.html">🏠 Home</a>
-      <a href="archive.html" target="_blank">📚 Archive</a>
+      <a href="archive.html">📚 Archive</a>
     </div>
   </header>
 
   <main>
-    <section class="riddle-card">
+    <form action="https://formspree.io/f/xldwnajd" method="POST">
       <h2>Submit Your Riddle</h2>
-      <form action="https://formspree.io/f/xldwnajd" method="POST">
-        <input type="text" name="question" placeholder="Enter your riddle question..." required />
-        <input type="text" name="answer" placeholder="Enter the answer..." required />
-        <input type="email" name="_replyto" placeholder="Your email (optional)" />
 
-        <!-- ✅ Google reCAPTCHA widget -->
-        <div class="g-recaptcha" data-sitekey="6LdfMr4rAAAAABZE83YxUBApwiD_jQuzjZU36e4C"></div>
+      <label for="question">Riddle Question:</label>
+      <input type="text" name="question" id="question" required />
 
-        <button type="submit">Submit</button>
-      </form>
-    </section>
+      <label for="answer">Answer:</label>
+      <input type="text" name="answer" id="answer" required />
+
+      <label for="difficulty">Difficulty:</label>
+      <select name="difficulty" id="difficulty" required>
+        <option value="">Select difficulty</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+
+      <label for="category">Category:</label>
+      <select name="category" id="category" required>
+        <option value="">Select category</option>
+        <option value="logic">Logic</option>
+        <option value="abstract">Abstract</option>
+        <option value="wordplay">Wordplay</option>
+      </select>
+
+      <label for="email">Your email (optional):</label>
+      <input type="email" name="email" id="email" />
+
+      <div class="g-recaptcha" data-sitekey="6Lf0_wAsAAAAAGrCrggAzLChT1kF1y5o9cC-7phK"></div>
+
+      <button type="submit">Submit</button>
+    </form>
   </main>
 
   <footer>
-    <p>FUN Studios • Share your cleverness</p>
+    <p>FUN Studios • Share your cleverness with the world</p>
   </footer>
 
-  <!-- ✅ Load reCAPTCHA script -->
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
   <script>
-    // 🌗 Theme toggle logic
     const toggleBtn = document.getElementById("theme-toggle");
     const body = document.body;
-
     function applyTheme(theme) {
       body.classList.toggle("dark", theme === "dark");
       toggleBtn.textContent = theme === "dark" ? "🌞" : "🌙";
       localStorage.setItem("theme", theme);
     }
-
     toggleBtn.addEventListener("click", () => {
       const newTheme = body.classList.contains("dark") ? "light" : "dark";
       applyTheme(newTheme);
     });
-
     window.addEventListener("load", () => {
       const savedTheme = localStorage.getItem("theme");
-      if (savedTheme) {
-        applyTheme(savedTheme);
-      } else {
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        applyTheme(prefersDark ? "dark" : "light");
-      }
+      applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
     });
   </script>
 </body>
