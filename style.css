@@ -1,183 +1,194 @@
-/* Smooth transitions */
-* {
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* Theme variables */
+/* ===== Riddle Diddle (main site) ===== */
 :root {
-  --bg: #f7f8fc;
-  --text: #333;
-  --card-bg: #fff;
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --text: #1f2330;
+  --muted: #5b6275;
+  --border: #e2e5ef;
   --accent: #4f46e5;
   --accent-hover: #4338ca;
-  --button-text: #fff;
+  --accent-text: #ffffff;
   --highlight: #facc15;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
 }
 
 body.dark {
-  --bg: #1e1e2f;
-  --text: #f0f0f0;
-  --card-bg: #2a2a3d;
+  --bg: #13141f;
+  --surface: #1d1f2e;
+  --text: #eef0f7;
+  --muted: #a3a9bf;
+  --border: #2f3247;
   --accent: #6366f1;
   --accent-hover: #818cf8;
-  --button-text: #fff;
   --highlight: #fde047;
+  --success: #4ade80;
+  --danger: #f87171;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
-/* Base layout */
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--text);
   margin: 0;
-  padding: 0;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
+
+main { flex: 1; width: min(100% - 2rem, 720px); margin: 0 auto; padding: 1rem 0 2rem; }
+
+h1 { font-size: clamp(1.75rem, 4vw, 2.4rem); margin: 0 0 0.5rem; letter-spacing: -0.02em; }
+h2, h3 { margin: 0 0 0.5rem; }
 
 /* Header and navigation */
 header {
   text-align: center;
-  padding: 30px 20px 10px;
-  background: var(--card-bg);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-}
-
-h1 {
-  font-size: 2.5em;
-  margin-bottom: 10px;
+  padding: 2.5rem 1rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .nav-buttons {
-  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
 }
 
 .nav-buttons a {
-  display: inline-block;
-  margin: 0 10px;
   text-decoration: none;
   background: var(--accent);
-  color: var(--button-text);
-  padding: 10px 16px;
-  border-radius: 12px;
+  color: var(--accent-text);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
   font-weight: 600;
-  transition: background 0.3s ease;
+  font-size: 0.95rem;
 }
 
-.nav-buttons a:hover {
-  background: var(--accent-hover);
-}
+.nav-buttons a:hover { background: var(--accent-hover); }
 
-/* 🌗 Theme toggle button — fixed top-left */
+/* Theme toggle, fixed top-left */
 #theme-toggle {
   position: fixed;
-  top: 20px;
-  left: 20px;
-  background: none;
-  border: none;
-  font-size: 1.5em;
-  cursor: pointer;
+  top: 1rem;
+  left: 1rem;
+  width: auto;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  background: var(--surface);
   color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 1.2rem;
+  line-height: 1;
   z-index: 9999;
-  transition: transform 0.3s ease;
+  box-shadow: var(--shadow);
 }
 
-#theme-toggle:hover {
-  transform: rotate(20deg);
-}
+#theme-toggle:hover { background: var(--surface); transform: rotate(15deg); }
 
-/* Riddle card layout */
+/* Cards */
 .riddle-card {
-  background: var(--card-bg);
-  margin: 40px auto;
-  padding: 30px;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-  max-width: 600px;
+  background: var(--surface);
+  margin: 1.5rem 0;
+  padding: 1.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
 }
 
-/* Inputs and buttons */
-input, button, select {
+/* Form controls */
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input, select, textarea, button {
   width: 100%;
-  padding: 12px;
-  margin-top: 12px;
-  border-radius: 12px;
-  border: 1px solid #ccc;
-  font-size: 1em;
-  background: var(--card-bg);
+  padding: 0.75rem 0.9rem;
+  margin-top: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font: inherit;
+  background: var(--bg);
   color: var(--text);
+}
+
+input::placeholder, textarea::placeholder { color: var(--muted); }
+
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button {
-  background-color: var(--accent);
-  color: var(--button-text);
+  background: var(--accent);
+  color: var(--accent-text);
   border: none;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
 }
 
-button:hover {
-  background-color: var(--accent-hover);
-}
-
-button:active {
-  transform: scale(0.98);
-}
+button:hover { background: var(--accent-hover); }
+button:active { transform: scale(0.98); }
 
 #show-answer-btn {
-  background-color: var(--highlight);
-  color: var(--text);
+  background: var(--highlight);
+  color: #1f2330;
+  width: auto;
+  display: inline-block;
+  margin-right: 0.5rem;
 }
 
-/* Feedback text */
-#feedback {
-  margin-top: 10px;
-  font-weight: 600;
+.archive-controls {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  margin-top: 1.25rem;
 }
 
-/* Shake animation */
+.archive-controls label { margin: 0; }
+
+@media (min-width: 640px) {
+  .archive-controls { grid-template-columns: 2fr 1fr 1fr auto; }
+}
+
+/* Feedback */
+#feedback { margin-top: 0.75rem; font-weight: 600; min-height: 1.5em; }
+
 @keyframes shake {
-  0% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  50% { transform: translateX(5px); }
-  75% { transform: translateX(-5px); }
-  100% { transform: translateX(0); }
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
 }
-
-.shake {
-  animation: shake 0.3s;
-}
+.shake { animation: shake 0.3s; }
 
 /* Badge shelf */
-#badge-shelf {
-  text-align: center;
-  margin-top: 40px;
-}
-
-#badge-shelf span {
-  font-size: 2em;
-  margin: 0 10px;
-}
+#badge-shelf { text-align: center; margin-top: 2rem; color: var(--muted); }
+#badge-shelf span { font-size: 1.75rem; margin: 0 0.25rem; }
 
 /* Footer */
 footer {
   text-align: center;
-  padding: 20px;
-  background: var(--card-bg);
-  box-shadow: 0 -2px 4px rgba(0,0,0,0.05);
+  padding: 1.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 
-/* Responsive layout */
-@media (max-width: 600px) {
-  .riddle-card {
-    margin: 20px;
-    padding: 20px;
-  }
-
-  .nav-buttons a {
-    display: block;
-    margin: 10px auto;
-    width: 80%;
-  }
-}
-/* Hide visually but keep available to screen readers */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -185,4 +196,13 @@ footer {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .riddle-card { padding: 1.25rem; }
+  .nav-buttons a { font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }
