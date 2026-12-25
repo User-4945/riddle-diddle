@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <title>Riddle Diddle</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧠%3C/text%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body>
@@ -34,13 +34,14 @@
 
     <!-- 🧩 Riddle card -->
     <section class="riddle-card">
-      <h2>Daily Riddle</h2>
+      <h2>Riddle</h2>
       <p id="riddle-text">Loading riddle...</p>
       <p id="riddle-meta"></p>
+      <label for="answer" class="visually-hidden">Your answer</label>
       <input type="text" id="answer" placeholder="Type your answer..." />
       <button onclick="checkAnswer()">Submit</button>
       <button id="show-answer-btn" onclick="showAnswer()" style="display:none;">Show Answer</button>
-      <p id="feedback"></p>
+      <p id="feedback" aria-live="polite"></p>
     </section>
 
     <!-- 🔥 Badge shelf -->

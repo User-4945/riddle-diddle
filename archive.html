@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <title>Riddle Archive</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧠%3C/text%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body>
@@ -46,6 +46,7 @@
   </footer>
 
   <script>
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c]));
     const riddleList = document.getElementById("riddle-list");
     let allRiddles = [];
 
@@ -71,9 +72,9 @@
         card.className = "riddle-card";
         card.innerHTML = `
           <h3>🧩 Riddle ${i + 1}</h3>
-          <p><strong>Q:</strong> ${r.question}</p>
-          <p><strong>A:</strong> ${r.answer}</p>
-          <p>Difficulty: ${r.difficulty} • Category: ${r.category} • Source: ${r.source || "Local"}</p>
+          <p><strong>Q:</strong> ${esc(r.question)}</p>
+          <p><strong>A:</strong> ${esc(r.answer)}</p>
+          <p>Difficulty: ${esc(r.difficulty)} • Category: ${esc(r.category)} • Source: ${esc(r.source || "Local")}</p>
         `;
         riddleList.appendChild(card);
       });

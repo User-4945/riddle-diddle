@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
   <title>Moderate Riddles</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧠%3C/text%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 </head>
 <body>
@@ -58,6 +59,7 @@
       applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
     });
 
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",'\'':"&#39;"}[c]));
     let approved = [];
 
     function parseSubmissions() {
@@ -78,9 +80,9 @@
         card.className = "riddle-card";
         card.innerHTML = `
           <h3>Riddle ${index + 1}</h3>
-          <p><strong>Q:</strong> ${riddle.question}</p>
-          <p><strong>A:</strong> ${riddle.answer}</p>
-          <p>Difficulty: ${riddle.difficulty} • Category: ${riddle.category}</p>
+          <p><strong>Q:</strong> ${esc(riddle.question)}</p>
+          <p><strong>A:</strong> ${esc(riddle.answer)}</p>
+          <p>Difficulty: ${esc(riddle.difficulty)} • Category: ${esc(riddle.category)}</p>
           <button onclick="approveRiddle(${index})">✅ Approve</button>
           <button onclick="rejectRiddle(${index})">❌ Reject</button>
         `;
