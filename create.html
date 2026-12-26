@@ -6,7 +6,6 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧠%3C/text%3E%3C/svg%3E" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
   <button id="theme-toggle">🌙</button>
@@ -20,8 +19,9 @@
   </header>
 
   <main>
-    <form action="https://formspree.io/f/xldwnajd" method="POST">
+    <form id="riddle-form">
       <h2>Submit Your Riddle</h2>
+      <p class="note">Submitted riddles are reviewed, and once approved they'll appear on the Riddle Diddle Preview website: <a href="https://riddle-diddle-preview.vercel.app">riddle-diddle-preview.vercel.app</a></p>
 
       <label for="question">Riddle Question:</label>
       <input type="text" name="question" id="question" required />
@@ -45,12 +45,8 @@
         <option value="wordplay">Wordplay</option>
       </select>
 
-      <label for="email">Your email (optional):</label>
-      <input type="email" name="email" id="email" />
-
-      <div class="g-recaptcha" data-sitekey="6Lf0_wAsAAAAAGrCrggAzLChT1kF1y5o9cC-7phK"></div>
-
       <button type="submit">Submit</button>
+      <p id="status" aria-live="polite"></p>
     </form>
   </main>
 
@@ -73,6 +69,45 @@
     window.addEventListener("load", () => {
       const savedTheme = localStorage.getItem("theme");
       applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    });
+  </script>
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const supabase = createClient(
+      'https://kvnadhknocxbcbiyobil.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bmFkaGtub2N4YmNiaXlvYmlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMTgwNzAsImV4cCI6MjExMzc5NDA3MH0.TOhkJGIEFTQ80AosYDTMdACmE2TIE1ysoJWUarzE6yg'
+    );
+
+    const form = document.getElementById('riddle-form');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = 'Sending…';
+
+      const { error } = await supabase.from('riddles').insert({
+        question: form.question.value.trim(),
+        answer: form.answer.value.trim(),
+        difficulty: form.difficulty.value,
+        category: form.category.value,
+        approved: false,
+        source: 'Community'
+      });
+
+      if (error) {
+        status.textContent = '❌ Something went wrong. Please try again.';
+        status.style.color = 'red';
+        button.disabled = false;
+        return;
+      }
+
+      form.reset();
+      status.textContent = '✅ Thanks! Your riddle has been sent for review.';
+      status.style.color = 'green';
+      button.disabled = false;
     });
   </script>
 </body>
