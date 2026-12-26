@@ -1,4 +1,6 @@
-# 🧠 Riddle Diddle
+# 🧠 Riddle Diddle Classic
+
+The classic Riddle Diddle site. For the version with daily challenges and a leaderboard, see [riddle-diddle-preview](https://github.com/User-4945/riddle-diddle-preview).
 
 A small static website for solving riddles. Pick a difficulty, type your answer, and build a streak as you get them right.
 
