@@ -39,9 +39,11 @@ Add an object to `riddles.json`:
 
 `difficulty` should be `easy`, `medium` or `hard`.
 
-## API key
+## API riddles
 
-The "Load API Ninjas riddle" button needs your own API key. Put it in `API_NINJAS_KEY` in `script.js` on your own machine. Don't commit it, because anything in front-end code is visible to anyone who visits the site.
+The "Load API riddle" button calls `/api/riddle`, a Vercel serverless function in `api/riddle.js`. It reads your key from the `API_NINJAS_KEY` environment variable in Vercel, so the key never reaches the browser.
+
+To use it, add `API_NINJAS_KEY` under Vercel's project settings. The function only runs on Vercel, so the button won't work with `http.server` locally.
 
 ## Credits
 
