@@ -46,23 +46,12 @@ function loadRiddle() {
   displayRiddle(riddle.question, riddle.answer, riddle.difficulty, riddle.category, "Local");
 }
 
-// 🔑 API Ninjas key. Anything in front-end code is public, so keep your real key out of the repo.
-// Get one at https://api-ninjas.com and paste it here on your own machine only.
-const API_NINJAS_KEY = "";
-
-// 🌐 Load riddle from API Ninjas
+// 🌐 Load riddle from API Ninjas (via our server function, so the key stays private)
 async function fetchRiddleFromAPI() {
-  if (!API_NINJAS_KEY) {
-    document.getElementById("riddle-text").textContent = "⚠️ Add an API Ninjas key in script.js to use this.";
-    return;
-  }
-
   try {
-    const response = await fetch("https://api.api-ninjas.com/v1/riddles", {
-      headers: { "X-Api-Key": API_NINJAS_KEY }
-    });
-    const data = await response.json();
-    const riddle = data[0];
+    const response = await fetch("/api/riddle");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const riddle = await response.json();
     displayRiddle(riddle.question, riddle.answer, "unknown", "api", "API Ninjas");
   } catch (error) {
     console.error("API error:", error);
